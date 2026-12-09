@@ -45,11 +45,11 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.Task" Version="11.0.146" />
-        <PackageReference Include="Soenneker.Extensions.ValueTask" Version="11.0.139" />
-        <PackageReference Include="Soenneker.Utils.File" Version="11.0.2369" />
-        <PackageReference Include="Soenneker.Utils.Directory" Version="11.0.1002" />
-        <PackageReference Include="Soenneker.Esbuild.Util" Version="11.0.101" />
+        <PackageReference Include="Soenneker.Extensions.Task" Version="11.0.147" />
+        <PackageReference Include="Soenneker.Extensions.ValueTask" Version="11.0.140" />
+        <PackageReference Include="Soenneker.Utils.File" Version="11.0.2373" />
+        <PackageReference Include="Soenneker.Utils.Directory" Version="11.0.1003" />
+        <PackageReference Include="Soenneker.Esbuild.Util" Version="11.0.102" />
     </ItemGroup>
 </Project>
 
