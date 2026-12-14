@@ -49,7 +49,7 @@
         <PackageReference Include="Soenneker.Extensions.ValueTask" Version="11.0.141" />
         <PackageReference Include="Soenneker.Utils.File" Version="11.0.2393" />
         <PackageReference Include="Soenneker.Utils.Directory" Version="11.0.1013" />
-        <PackageReference Include="Soenneker.Esbuild.Util" Version="11.0.131" />
+        <PackageReference Include="Soenneker.Esbuild.Util" Version="11.0.132" />
     </ItemGroup>
 </Project>
 
