@@ -1,3 +1,5 @@
+using Soenneker.Utils.Directory.Abstract;
+using Soenneker.Utils.File.Abstract;
 using System;
 using System.IO;
 using System.Threading;
@@ -45,7 +47,7 @@ public sealed class JavaScriptMinifierTests : HostedUnitTest
     public async Task Files_minify_and_save_only_after_success()
     {
         string directory = Path.Combine(Path.GetTempPath(), "javascript minifier " + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(directory);
+        await Resolve<IDirectoryUtil>(true).Create(directory);
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
         CancellationToken ct = timeout.Token;
         try
@@ -53,16 +55,16 @@ public sealed class JavaScriptMinifierTests : HostedUnitTest
             string sourcePath = Path.Combine(directory, "input.js");
             string outputPath = Path.Combine(directory, "nested", "output.min.js");
             const string source = "function sum(first, second) { /* remove */ return first + second; } console.log(sum(1, 2));";
-            await File.WriteAllTextAsync(sourcePath, source, ct).NoSync();
+            await Resolve<IFileUtil>(true).Write(sourcePath, source, cancellationToken: ct).NoSync();
             string result = await _util.MinifyFile(sourcePath, false, ct).NoSync();
             Check(result.Length < source.Length, "File was not minified.");
-            Check(await File.ReadAllTextAsync(sourcePath, ct).NoSync() == source, "MinifyFile changed its input.");
+            Check(await Resolve<IFileUtil>(true).Read(sourcePath, cancellationToken: ct).NoSync() == source, "MinifyFile changed its input.");
             await _util.SaveMinifiedFile(sourcePath, outputPath, false, ct).NoSync();
-            Check(await File.ReadAllTextAsync(outputPath, ct).NoSync() == result, "Destination content differs.");
+            Check(await Resolve<IFileUtil>(true).Read(outputPath, cancellationToken: ct).NoSync() == result, "Destination content differs.");
             await _util.SaveMinifiedFile(sourcePath, log: false, cancellationToken: ct).NoSync();
-            Check(await File.ReadAllTextAsync(sourcePath, ct).NoSync() == result, "In-place save failed.");
+            Check(await Resolve<IFileUtil>(true).Read(sourcePath, cancellationToken: ct).NoSync() == result, "In-place save failed.");
             const string invalid = "const = ;";
-            await File.WriteAllTextAsync(sourcePath, invalid, ct).NoSync();
+            await Resolve<IFileUtil>(true).Write(sourcePath, invalid, cancellationToken: ct).NoSync();
             try
             {
                 await _util.SaveMinifiedFile(sourcePath, outputPath, false, ct).NoSync();
@@ -72,10 +74,10 @@ public sealed class JavaScriptMinifierTests : HostedUnitTest
             {
                 Check(ex.Result.ExitCode != 0 && ex.Result.StandardError.Contains("input.js"), "Source diagnostics missing.");
             }
-            Check(await File.ReadAllTextAsync(sourcePath, ct).NoSync() == invalid, "Invalid input was modified.");
-            Check(await File.ReadAllTextAsync(outputPath, ct).NoSync() == result, "Failure overwrote destination.");
+            Check(await Resolve<IFileUtil>(true).Read(sourcePath, cancellationToken: ct).NoSync() == invalid, "Invalid input was modified.");
+            Check(await Resolve<IFileUtil>(true).Read(outputPath, cancellationToken: ct).NoSync() == result, "Failure overwrote destination.");
         }
-        finally { Directory.Delete(directory, recursive: true); }
+        finally { await Resolve<IDirectoryUtil>(true).Delete(directory); }
     }
 
     private static void Check(bool condition, string message)
